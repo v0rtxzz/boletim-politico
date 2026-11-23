@@ -19,6 +19,9 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind 4 + TS, na Vercel (depl
 - Importadores: `lib/importar-politicos.ts`, `lib/importar-tse.ts`; rotas `/api/politicos/importar`, `/api/candidatos/importar` (`?ano=`, `&votos=1&ufs=SP,RJ`, `?corte=1`), `/api/partidos/atualizar` (cron diário).
 - Agente diário: `agente/prompt-tarefa-diaria.md` (manter em sincronia com a tarefa agendada "Boletim Político Diário", 05:36 America/Sao_Paulo).
 
+## Skills do projeto (.claude/skills)
+`publicar` (build→push→checagem), `testar-producao` (pg_net), `importar-tse` (candidaturas/votos). Use-as em vez de redescobrir os passos.
+
 ## Testar em produção sem acesso direto
 O sandbox não alcança o Supabase/Vercel por HTTP. Use `net.http_get` (pg_net) via SQL e leia `net._http_response` em outra chamada (a requisição só sai após o commit). Rotas protegidas: header `Authorization: Bearer` + `(select valor from privado.config where chave='cron_segredo')`. Rode poucas por vez (timeouts/“HTTP2 framing”: repita).
 

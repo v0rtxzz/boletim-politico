@@ -110,7 +110,7 @@ export default async function Representantes({ searchParams }: Props) {
               <Grupo titulo={assembleia} pessoas={de(dados.e26, "DEPUTADO ESTADUAL", "DEPUTADO DISTRITAL")} recolher />
             </section>
           )}
-          {!municipio && <p className="mt-8 text-sm text-[var(--suave)]">Escolha a cidade para ver prefeito e vereadores.</p>}
+          {!municipio && <p className="mt-8 text-sm text-[var(--suave)]">{uf === "DF" ? "O Distrito Federal não tem prefeitura nem vereadores: é governado pelo governador e tem leis feitas pela Câmara Legislativa (deputados distritais)." : "Escolha a cidade para ver prefeito e vereadores."}</p>}
         </>
       )}
 
