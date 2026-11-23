@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FotoPolitico from "@/components/FotoPolitico";
-import EscolherLocal, { UFS } from "@/components/EscolherLocal";
+import EscolherLocal from "@/components/EscolherLocal";
+import { UFS } from "@/lib/ufs";
 import { supabase } from "@/lib/supabase";
 import { CHEFES } from "@/lib/historia";
 import { fotoWiki } from "@/lib/wiki";
