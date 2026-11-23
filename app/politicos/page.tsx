@@ -16,7 +16,7 @@ export default async function Politicos() {
 
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Política brasileira</Link>
+      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Políticos</h1>
       <p className="mt-2 text-[var(--suave)] max-w-[46ch]">
         Deputados federais e senadores em exercício (abaixo) e, pela busca acima, ex-parlamentares desde o Império. Toque em um nome para ver o histórico de partidos e mandatos e as notícias dos boletins.

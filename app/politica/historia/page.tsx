@@ -13,7 +13,7 @@ export default async function Historia() {
 
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Política brasileira</Link>
+      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Chefes de Estado do Brasil</h1>
       <p className="mt-3 text-[var(--suave)] max-w-[46ch]">
         Todos os imperadores e todos que exerceram a Presidência da República, em ordem cronológica. Para cada um: período, como chegou ao cargo, como saiu e partido, quando havia.

@@ -4,19 +4,32 @@ import FotoPolitico from "@/components/FotoPolitico";
 import { IconeBusca } from "@/components/Icones";
 import { buscarTudo, type Resultado } from "@/lib/busca";
 
-export const metadata: Metadata = { title: "Política brasileira" };
+export const metadata: Metadata = { title: "Explorar" };
 export const dynamic = "force-dynamic";
 
-const AREAS = [
-  { href: "/partidos", titulo: "Partidos", texto: "Os partidos registrados no TSE, suas bancadas e as notícias em que aparecem." },
-  { href: "/politicos", titulo: "Políticos", texto: "Congresso atual e ex-parlamentares desde o Império, com foto, histórico de partidos e mandatos." },
-  { href: "/candidatos", titulo: "Candidatos", texto: "Candidaturas desde 1994 com votos, e os prefeitos e vereadores eleitos em 2024." },
-  { href: "/stf", titulo: "STF", texto: "Os ministros do Supremo, quem indicou cada um, há quanto tempo estão lá e como o tribunal funciona." },
-  { href: "/politica/historia", titulo: "Chefes de Estado", texto: "Imperadores e presidentes do Brasil: período, como chegaram e como saíram do cargo." },
-  { href: "/politica/constituicao", titulo: "Constituição explicada", texto: "A Constituição de 1988 resumida em linguagem simples, tema por tema." },
-  { href: "/politica/conceitos", titulo: "Esquerda, centro e direita", texto: "Os termos do espectro político explicados, com o que defendem e as críticas." },
-  { href: "/retrospectiva", titulo: "Retrospectiva", texto: "Acontecimentos importantes dos últimos 12 meses, com fonte." },
-  { href: "/glossario", titulo: "Glossário", texto: "Termos políticos, jurídicos e econômicos explicados sem jargão." },
+const GRUPOS = [
+  { titulo: "Para você", areas: [
+    { href: "/representantes", titulo: "Meus representantes", texto: "Escolha sua cidade e veja quem representa você, do vereador ao presidente." },
+  ] },
+  { titulo: "Pessoas", areas: [
+    { href: "/politicos", titulo: "Políticos", texto: "Congresso atual e ex-parlamentares, com foto, partidos, mandatos e candidaturas." },
+    { href: "/candidatos", titulo: "Candidatos", texto: "Candidaturas desde 1994 com votos, e os prefeitos e vereadores eleitos em 2024." },
+    { href: "/stf", titulo: "STF", texto: "Os ministros do Supremo, quem indicou cada um e como o tribunal funciona." },
+  ] },
+  { titulo: "Instituições", areas: [
+    { href: "/partidos", titulo: "Partidos", texto: "Os partidos registrados no TSE, suas bancadas e as notícias em que aparecem." },
+    { href: "/politica/constituicao", titulo: "Constituição explicada", texto: "A Constituição de 1988 resumida em linguagem simples, tema por tema." },
+  ] },
+  { titulo: "Aprender", areas: [
+    { href: "/politica/conceitos", titulo: "Esquerda, centro e direita", texto: "Os termos do espectro político explicados, com o que defendem e as críticas." },
+    { href: "/glossario", titulo: "Glossário", texto: "Termos políticos, jurídicos e econômicos explicados sem jargão." },
+    { href: "/politica/historia", titulo: "Chefes de Estado", texto: "Imperadores e presidentes do Brasil: período, como chegaram e como saíram." },
+  ] },
+  { titulo: "Arquivo", areas: [
+    { href: "/arquivo", titulo: "Boletins anteriores", texto: "Todas as edições, com busca." },
+    { href: "/retrospectiva", titulo: "Retrospectiva", texto: "Acontecimentos importantes dos últimos 12 meses, com fonte." },
+    { href: "/sobre", titulo: "Sobre o boletim", texto: "De onde vêm os dados, como garantimos a neutralidade e quando tudo é atualizado." },
+  ] },
 ];
 
 type Props = { searchParams: Promise<{ q?: string }> };
@@ -28,8 +41,8 @@ export default async function Politica({ searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <h1 className="font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Política brasileira</h1>
-      <p className="mt-2 text-[var(--suave)] max-w-[44ch]">Partidos, políticos, STF, história e glossário em um só lugar. Busque qualquer coisa.</p>
+      <h1 className="font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Explorar</h1>
+      <p className="mt-2 text-[var(--suave)] max-w-[44ch]">Tudo o que o site oferece além do boletim do dia. Busque qualquer coisa: nome, partido, cidade, termo ou tema.</p>
 
       <form action="/politica" role="search" className="mt-5 relative">
         <label htmlFor="q" className="sr-only">Buscar em toda a área</label>
@@ -64,16 +77,23 @@ export default async function Politica({ searchParams }: Props) {
           ))}
         </div>
       ) : (
-        <ul className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
-          {AREAS.map((a) => (
-            <li key={a.href}>
-              <Link href={a.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
-                <span className="font-serif [font-variation-settings:'opsz'_36] text-[1.3rem] font-semibold">{a.titulo}</span>
-                <span className="mt-1 text-sm leading-snug text-[var(--suave)]">{a.texto}</span>
-              </Link>
-            </li>
+        <div>
+          {GRUPOS.map((g) => (
+            <section key={g.titulo} className="mt-7" aria-label={g.titulo}>
+              <h2 className="text-sm font-semibold uppercase tracking-[0.06em] text-[var(--suave)]">{g.titulo}</h2>
+              <ul className="mt-2.5 grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
+                {g.areas.map((a) => (
+                  <li key={a.href} className={g.areas.length === 1 ? "min-[440px]:col-span-2" : undefined}>
+                    <Link href={a.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
+                      <span className="font-serif [font-variation-settings:'opsz'_36] text-[1.3rem] font-semibold">{a.titulo}</span>
+                      <span className="mt-1 text-sm leading-snug text-[var(--suave)]">{a.texto}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       <p className="mt-8 text-sm text-[var(--suave)]">Dica: em qualquer texto do site, selecione uma palavra para consultá-la no glossário.</p>

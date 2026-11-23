@@ -42,3 +42,11 @@ export async function pessoasDoPartido(slug: string, busca: string) {
   const { data } = await q.order("ano", { ascending: false, nullsFirst: false }).limit(t ? 80 : 40);
   return (data ?? []) as { nome: string; nome_completo: string; papel: string; ano: number | null; uf: string | null; politico_id: string | null; foto_url: string | null }[];
 }
+
+/** Liga a candidatura ao perfil do parlamentar quando a foto veio da Câmara ou do Senado. */
+export function perfilDaFoto(foto: string | null | undefined): string | null {
+  const dep = foto?.match(/camara\.leg\.br\/internet\/deputado\/bandep\/(\d+)\.jpg/);
+  if (dep) return `/politicos/dep-${dep[1]}`;
+  const sen = foto?.match(/fotos-oficiais\/senador(\d+)\.jpg/);
+  return sen ? `/politicos/sen-${sen[1]}` : null;
+}

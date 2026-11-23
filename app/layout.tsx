@@ -4,6 +4,7 @@ import "./globals.css";
 import RegistrarSW from "@/components/RegistrarSW";
 import StatusRede from "@/components/StatusRede";
 import SelecaoGlossario from "@/components/SelecaoGlossario";
+import BoasVindas from "@/components/BoasVindas";
 import { BarraInferior, Topo } from "@/components/Navegacao";
 
 const texto = Newsreader({ subsets: ["latin"], variable: "--fonte-texto", axes: ["opsz"], style: ["normal", "italic"], display: "swap" });
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <BarraInferior />
         <SelecaoGlossario />
         <RegistrarSW />
+        <BoasVindas />
       </body>
     </html>
   );

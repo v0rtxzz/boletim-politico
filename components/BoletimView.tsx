@@ -11,6 +11,9 @@ import { IconeExterno } from "./Icones";
 import BotaoCompartilhar from "./BotaoCompartilhar";
 import RastreioLeitura from "./RastreioLeitura";
 import IndiceLeitura from "./IndiceLeitura";
+import TermosLigados from "./TermosLigados";
+import FotoPolitico from "./FotoPolitico";
+import { carregarAlvos, criarLigador, paginasRelacionadas, type Alvo } from "@/lib/ligacoes";
 
 const ROTULOS_CAMPO = ["o que aconteceu", "contexto", "consequencia", "consequencias", "fonte", "fontes", "impacto"];
 const SELOS: Record<string, string> = {
@@ -47,11 +50,10 @@ const bloco = (mapa: Mapa, node: unknown) => {
 /** Componentes do Markdown; cada trecho legível recebe data-bloco (índice na leitura em voz). */
 function criarComponentes(mapa: Mapa): Components {
   return {
-    a: ({ href, children }) => (
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    ),
+    a: ({ href, className, children }) =>
+      href?.startsWith("/")
+        ? <Link href={href} className={className}>{children}</Link>
+        : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
     strong: ({ node, children }) => {
       const k = chave(textoHast(node));
       if (ROTULOS_CAMPO.includes(k)) return <span className="rotulo">{textoHast(node).replace(/:\s*$/, "")}</span>;
@@ -99,7 +101,10 @@ function formatarDiaPartes(iso: string) {
   };
 }
 
-export default function BoletimView({ boletim, atual = false }: { boletim: Boletim; atual?: boolean }) {
+export default async function BoletimView({ boletim, atual = false }: { boletim: Boletim; atual?: boolean }) {
+  const alvos = await carregarAlvos().catch(() => [] as Alvo[]);
+  const usados = new Map<string, Alvo>();
+  const ligar = criarLigador(alvos, usados);
   const { horario, secoes, minutos, trechos, mapas, titulos } = dividirBoletim(boletim.conteudo_md, boletim.titulo_destaque);
   const fontes = Array.isArray(boletim.fontes) ? boletim.fontes : [];
   const { dia, semana, mesAno } = formatarDiaPartes(boletim.data);
@@ -163,7 +168,7 @@ export default function BoletimView({ boletim, atual = false }: { boletim: Bolet
                 <p className="mt-3 text-sm text-[var(--suave)]">Interpretação do analista, com base nos fatos relatados acima.</p>
               )}
               <div className={`prosa mt-4 ${resumo ? "resumo" : ""} ${termos ? "text-[1.05rem]" : ""}`}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]} components={criarComponentes(mapas[i])}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={termos ? [] : [ligar]} components={criarComponentes(mapas[i])}>
                   {s.md}
                 </ReactMarkdown>
               </div>
@@ -198,6 +203,8 @@ export default function BoletimView({ boletim, atual = false }: { boletim: Bolet
         </details>
       )}
 
+      <Explorar usados={[...usados.values()]} md={boletim.conteudo_md} />
+
       <footer className="mt-12 grid grid-cols-2 gap-3 text-[0.95rem]">
         <Link href="/arquivo" className="rounded-xl border border-[var(--fio)] px-4 py-3.5 hover:bg-[var(--superficie)] transition-colors">
           <span className="block text-xs text-[var(--suave)]">Edições anteriores</span>
@@ -208,6 +215,43 @@ export default function BoletimView({ boletim, atual = false }: { boletim: Bolet
           Glossário
         </Link>
       </footer>
+      <TermosLigados defs={Object.fromEntries([...usados.values()].filter((a) => a.tipo === "termo").map((a) => [a.texto, a.definicao ?? ""]))} />
     </article>
+  );
+}
+
+/** Ao fim do boletim: quem e o que apareceu hoje, com atalhos para o resto do site. */
+function Explorar({ usados, md }: { usados: Alvo[]; md: string }) {
+  const pessoas = usados.filter((a) => a.tipo === "pessoa");
+  const partidos = usados.filter((a) => a.tipo === "partido");
+  const termos = usados.filter((a) => a.tipo === "termo");
+  const paginas = paginasRelacionadas(md);
+  const chip = "inline-flex items-center gap-2 rounded-full border border-[var(--fio)] px-3 py-1.5 text-sm hover:bg-[var(--acento-fundo)] transition-colors";
+  return (
+    <section aria-labelledby="t-explorar" className="mt-14">
+      <h2 id="t-explorar" className="text-[1.35rem] font-semibold tracking-[-0.01em]">Saiba mais</h2>
+      <p className="mt-1 text-sm text-[var(--suave)]">Quem e o que apareceu neste boletim. Nomes ligados no texto levam à página de cada um; termos pontilhados mostram o significado.</p>
+      {pessoas.length > 0 && (
+        <div className="mt-5"><h3 className="text-sm font-semibold">Políticos citados</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">{pessoas.map((a) => (
+            <li key={a.href}><Link href={a.href} className={`${chip} pl-1.5`}><FotoPolitico src={a.foto ?? null} nome={a.texto} tamanho={26} />{a.texto}</Link></li>
+          ))}</ul></div>
+      )}
+      {partidos.length > 0 && (
+        <div className="mt-5"><h3 className="text-sm font-semibold">Partidos citados</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">{partidos.map((a) => <li key={a.href}><Link href={a.href} className={chip} title={a.rotulo}>{a.texto}</Link></li>)}</ul></div>
+      )}
+      {termos.length > 0 && (
+        <div className="mt-5"><h3 className="text-sm font-semibold">Termos do dia</h3>
+          <ul className="mt-2 flex flex-wrap gap-2">{termos.map((a) => <li key={a.href}><Link href={a.href} className={chip}>{a.texto}</Link></li>)}</ul></div>
+      )}
+      <ul className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 gap-2.5">
+        {paginas.map((p) => (
+          <li key={p.href}><Link href={p.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-3.5 hover:bg-[var(--acento-fundo)] transition-colors">
+            <span className="font-medium">{p.titulo}</span><span className="text-sm text-[var(--suave)] leading-snug">{p.texto}</span>
+          </Link></li>
+        ))}
+      </ul>
+    </section>
   );
 }

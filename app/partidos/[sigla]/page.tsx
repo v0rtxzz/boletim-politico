@@ -66,7 +66,7 @@ export default async function PaginaPartido({ params, searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Política brasileira</Link> <span aria-hidden>›</span> <Link href="/partidos" className="hover:text-[var(--tinta)]">Partidos</Link></nav>
+      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link href="/partidos" className="hover:text-[var(--tinta)]">Partidos</Link></nav>
       <h1 className="mt-3 flex items-baseline gap-3">
         <span className="font-serif [font-variation-settings:'opsz'_72] text-[2.6rem] leading-none font-semibold tracking-[-0.02em]">{p.sigla}</span>
         {p.numero && <span className="num text-[var(--suave)]">nº {p.numero}</span>}

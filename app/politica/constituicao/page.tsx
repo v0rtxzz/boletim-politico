@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Constituição explicada", descripti
 export default function Constituicao() {
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Política brasileira</Link>
+      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Constituição explicada</h1>
       <p className="mt-3 font-serif text-[calc(1.1rem*var(--escala))] leading-relaxed">
         Um resumo em linguagem simples da Constituição Federal de 1988, organizado por tema. Toque em cada parte para abrir.

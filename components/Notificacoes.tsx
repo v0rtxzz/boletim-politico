@@ -47,6 +47,12 @@ export default function Notificacoes() {
   };
 
   useEffect(() => { verificar(); }, []);
+  // O tour de boas-vindas pode abrir este painel.
+  useEffect(() => {
+    const abrir = () => { window.scrollTo({ top: 0, behavior: "smooth" }); setAberto(true); };
+    window.addEventListener("abrir-notificacoes", abrir);
+    return () => window.removeEventListener("abrir-notificacoes", abrir);
+  }, []);
 
   useEffect(() => {
     if (!aberto) return;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import FotoPolitico from "@/components/FotoPolitico";
-import { ANOS_GERAIS, CARGOS_CAND, buscarCandidaturas, cargoBonito, municipioBonito, situacaoBonita } from "@/lib/candidaturas";
+import { ANOS_GERAIS, CARGOS_CAND, buscarCandidaturas, cargoBonito, municipioBonito, perfilDaFoto, situacaoBonita } from "@/lib/candidaturas";
 import { supabase } from "@/lib/supabase";
 import { fotoWiki } from "@/lib/wiki";
 
@@ -32,7 +32,7 @@ export default async function Candidatos({ searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Política brasileira</Link>
+      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Candidatos</h1>
       <p className="mt-2 text-[var(--suave)] max-w-[46ch]">Candidaturas das eleições gerais de 1994 a 2026 (presidente, governador, senador e deputados) e os prefeitos e vereadores eleitos em 2024, segundo o TSE.</p>
 
@@ -72,7 +72,9 @@ export default async function Candidatos({ searchParams }: Props) {
               <li key={c.sq_candidato} className="flex items-center gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-3 py-3">
                 <FotoPolitico src={c.foto_url} nome={c.nome_urna || c.nome} tamanho={48} />
                 <span className="min-w-0">
-                  <span className="block font-medium leading-snug">{c.nome_urna || c.nome}</span>
+                  {perfilDaFoto(c.foto_url)
+                    ? <Link href={perfilDaFoto(c.foto_url)!} className="block font-medium leading-snug underline underline-offset-4 decoration-[var(--fio)]">{c.nome_urna || c.nome}</Link>
+                    : <span className="block font-medium leading-snug">{c.nome_urna || c.nome}</span>}
                   <span className="block text-sm text-[var(--suave)]">
                     {cargoBonito(c.cargo)}{c.municipio ? ` de ${municipioBonito(c.municipio)}` : ""}{c.uf && c.uf !== "BR" ? `-${c.uf}` : ""}{c.partido_sigla ? `, ${c.partido_sigla}` : ""}{c.numero ? ` (${c.numero})` : ""}
                   </span>

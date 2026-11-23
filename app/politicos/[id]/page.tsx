@@ -39,7 +39,7 @@ export default async function PaginaPolitico({ params }: Props) {
 
   return (
     <div className="pt-4">
-      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Política brasileira</Link> <span aria-hidden>›</span> <Link href="/politicos" className="hover:text-[var(--tinta)]">Políticos</Link></nav>
+      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link href="/politicos" className="hover:text-[var(--tinta)]">Políticos</Link></nav>
 
       <header className="mt-4 flex items-center gap-4">
         <FotoPolitico src={p.foto_url} nome={p.nome} tamanho={96} />
