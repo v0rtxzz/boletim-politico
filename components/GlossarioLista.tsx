@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import ExplicarIA from "./ExplicarIA";
 import { useMemo, useState } from "react";
 import { semAcento } from "@/lib/texto";
 import { IconeBusca } from "./Icones";
@@ -35,7 +36,10 @@ export default function GlossarioLista({ termos, busca = "" }: { termos: Termo[]
       )}
 
       {visiveis.length === 0 && (
-        <p className="mt-10 text-[var(--suave)]">Nenhum termo corresponde a “{filtro}”.</p>
+        <div className="mt-10">
+          <p className="text-[var(--suave)]">Nenhum termo corresponde a “{filtro}”.</p>
+          <ExplicarIA key={filtro} termo={filtro} />
+        </div>
       )}
 
       {letras.map((l) => (

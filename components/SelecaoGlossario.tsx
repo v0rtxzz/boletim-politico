@@ -12,6 +12,7 @@ export default function SelecaoGlossario() {
   const [sel, setSel] = useState("");
   const [aberto, setAberto] = useState(false);
   const [res, setRes] = useState<Termo[] | null>(null);
+  const [ia, setIa] = useState<{ estado: "carregando" | "ok" | "nada"; texto?: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
   useEffect(() => {
@@ -30,13 +31,23 @@ export default function SelecaoGlossario() {
   }, [aberto]);
 
   const consultar = async () => {
-    setAberto(true); setRes(null);
+    setAberto(true); setRes(null); setIa(null);
+    let termos: Termo[] = [];
     try {
       const r = await fetch(`/api/glossario?q=${encodeURIComponent(sel)}`);
-      setRes(((await r.json()) as { termos: Termo[] }).termos);
-    } catch { setRes([]); }
+      termos = ((await r.json()) as { termos: Termo[] }).termos;
+    } catch {}
+    setRes(termos);
+    if (termos.length) return;
+    // Não está no glossário: explicação curta por IA (gerada uma vez por termo e reaproveitada).
+    setIa({ estado: "carregando" });
+    try {
+      const r = await fetch(`/api/glossario/ia?q=${encodeURIComponent(sel)}`);
+      const j = (await r.json()) as { definicao: string | null };
+      setIa(j.definicao ? { estado: "ok", texto: j.definicao } : { estado: "nada" });
+    } catch { setIa({ estado: "nada" }); }
   };
-  const fechar = () => { setAberto(false); setSel(""); setRes(null); window.getSelection()?.removeAllRanges(); };
+  const fechar = () => { setAberto(false); setSel(""); setRes(null); setIa(null); window.getSelection()?.removeAllRanges(); };
 
   if (!sel) return null;
   if (!aberto) {
@@ -55,8 +66,16 @@ export default function SelecaoGlossario() {
         <button type="button" onClick={fechar} aria-label="Fechar" className="-mr-2 -mt-2 w-10 h-10 grid place-items-center rounded-full hover:bg-[var(--acento-fundo)] cursor-pointer">✕</button>
       </div>
       {res === null && <p className="mt-2 text-sm">Procurando…</p>}
-      {res?.length === 0 && (
-        <p className="mt-2 text-sm">Esse termo ainda não está no glossário. Os termos são acrescentados conforme aparecem nos boletins.</p>
+      {res?.length === 0 && ia?.estado === "carregando" && <p className="mt-2 text-sm">Não está no glossário. Gerando uma explicação curta…</p>}
+      {res?.length === 0 && ia?.estado === "ok" && (
+        <div className="mt-2">
+          <p className="font-serif text-[1.15rem] font-semibold">{sel}</p>
+          <p className="mt-1 font-serif leading-relaxed">{ia.texto}</p>
+          <p className="mt-2 text-xs text-[var(--suave)]">Explicação gerada por IA, ainda não revisada. Pode conter imprecisões.</p>
+        </div>
+      )}
+      {res?.length === 0 && ia?.estado === "nada" && (
+        <p className="mt-2 text-sm">Não encontramos uma explicação para esse trecho. Tente selecionar só o termo (por exemplo, “quórum” ou “PEC”).</p>
       )}
       {res && res.length > 0 && (
         <dl className="mt-1 divide-y divide-[var(--fio)]">
@@ -68,7 +87,7 @@ export default function SelecaoGlossario() {
           ))}
         </dl>
       )}
-      <Link href={`/glossario?q=${encodeURIComponent(sel)}`} onClick={fechar} className="mt-2 inline-block text-sm underline underline-offset-4">Abrir no glossário</Link>
+      {res && res.length > 0 && <Link href={`/glossario?q=${encodeURIComponent(sel)}`} onClick={fechar} className="mt-2 inline-block text-sm underline underline-offset-4">Abrir no glossário</Link>}
     </div>
   );
 }
