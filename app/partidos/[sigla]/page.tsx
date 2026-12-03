@@ -11,7 +11,6 @@ import { politicosDoPartido } from "@/lib/politicos";
 import { pessoasDoPartido } from "@/lib/candidaturas";
 import FotoPolitico from "@/components/FotoPolitico";
 
-export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ sigla: string }>; searchParams: Promise<{ periodo?: string; tema?: string; pessoa?: string }> };
 
@@ -40,7 +39,7 @@ function Dado({ rotulo, valor, fonte, quando, nomeFonte }: { rotulo: string; val
 
 function Filtro({ href, ativo, children }: { href: string; ativo: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} scroll={false} aria-current={ativo ? "true" : undefined}
+    <Link prefetch={false} href={href} scroll={false} aria-current={ativo ? "true" : undefined}
       className={`shrink-0 rounded-full border px-3.5 py-2 text-sm transition-colors ${ativo ? "border-[var(--tinta)] bg-[var(--tinta)] text-[var(--papel)]" : "border-[var(--fio)] hover:bg-[var(--acento-fundo)]"}`}>
       {children}
     </Link>
@@ -66,7 +65,7 @@ export default async function PaginaPartido({ params, searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link href="/partidos" className="hover:text-[var(--tinta)]">Partidos</Link></nav>
+      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link prefetch={false} href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link prefetch={false} href="/partidos" className="hover:text-[var(--tinta)]">Partidos</Link></nav>
       <h1 className="mt-3 flex items-baseline gap-3">
         <span className="font-serif [font-variation-settings:'opsz'_72] text-[2.6rem] leading-none font-semibold tracking-[-0.02em]">{p.sigla}</span>
         {p.numero && <span className="num text-[var(--suave)]">nº {p.numero}</span>}
@@ -118,7 +117,7 @@ export default async function PaginaPartido({ params, searchParams }: Props) {
                 );
                 return (
                   <li key={i} className="border-t border-[var(--fio)] first:border-t-0">
-                    {h.politico_id ? <Link href={`/politicos/${h.politico_id}`} className="block hover:bg-[var(--acento-fundo)]">{conteudo}</Link> : conteudo}
+                    {h.politico_id ? <Link prefetch={false} href={`/politicos/${h.politico_id}`} className="block hover:bg-[var(--acento-fundo)]">{conteudo}</Link> : conteudo}
                   </li>
                 );
               })}
@@ -176,8 +175,8 @@ export default async function PaginaPartido({ params, searchParams }: Props) {
                 )}
                 <div className="mt-3 pt-3 border-t border-[var(--fio)] flex flex-col gap-1.5 text-sm">
                   {n.origem === "boletim"
-                    ? <Link href={`/boletim/${n.data}${ancora ? `#${ancora}` : ""}`} className="font-medium underline underline-offset-4">Ler no boletim de {formatarData(n.data, false)}</Link>
-                    : <Link href="/retrospectiva" className="font-medium underline underline-offset-4">Ver na retrospectiva de 12 meses</Link>}
+                    ? <Link prefetch={false} href={`/boletim/${n.data}${ancora ? `#${ancora}` : ""}`} className="font-medium underline underline-offset-4">Ler no boletim de {formatarData(n.data, false)}</Link>
+                    : <Link prefetch={false} href="/retrospectiva" className="font-medium underline underline-offset-4">Ver na retrospectiva de 12 meses</Link>}
                   {n.fontes.map((f, i) => (
                     <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 text-[var(--suave)] hover:text-[var(--tinta)]">
                       <IconeExterno className="mt-[3px] shrink-0" />

@@ -5,7 +5,6 @@ import { IconeBusca } from "@/components/Icones";
 import { buscarTudo, type Resultado } from "@/lib/busca";
 
 export const metadata: Metadata = { title: "Explorar" };
-export const dynamic = "force-dynamic";
 
 const GRUPOS = [
   { titulo: "Para você", areas: [
@@ -54,7 +53,7 @@ export default async function Politica({ searchParams }: Props) {
       {q ? (
         <div className="mt-6">
           <p className="text-sm text-[var(--suave)]">
-            <span className="num">{resultados.length}</span> {resultados.length === 1 ? "resultado" : "resultados"} para “{q}”. <Link href="/politica" className="underline underline-offset-4 text-[var(--tinta)]">Limpar</Link>
+            <span className="num">{resultados.length}</span> {resultados.length === 1 ? "resultado" : "resultados"} para “{q}”. <Link prefetch={false} href="/politica" className="underline underline-offset-4 text-[var(--tinta)]">Limpar</Link>
           </p>
           {resultados.length === 0 && <p className="mt-6 text-[var(--suave)]">Nada encontrado. Tente uma palavra mais curta ou outra grafia.</p>}
           {Object.entries(grupos).map(([g, lista]) => (
@@ -63,7 +62,7 @@ export default async function Politica({ searchParams }: Props) {
               <ul className="mt-2 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] overflow-hidden">
                 {lista.map((r, i) => (
                   <li key={i} className="border-t border-[var(--fio)] first:border-t-0">
-                    <Link href={r.href} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--acento-fundo)] transition-colors">
+                    <Link prefetch={false} href={r.href} className="flex items-center gap-3 px-4 py-3 hover:bg-[var(--acento-fundo)] transition-colors">
                       {r.foto !== undefined && <FotoPolitico src={r.foto} nome={r.titulo} tamanho={40} />}
                       <span className="min-w-0">
                         <span className="block font-medium leading-snug">{r.titulo}</span>
@@ -84,7 +83,7 @@ export default async function Politica({ searchParams }: Props) {
               <ul className="mt-2.5 grid grid-cols-1 min-[440px]:grid-cols-2 gap-3">
                 {g.areas.map((a) => (
                   <li key={a.href} className={g.areas.length === 1 ? "min-[440px]:col-span-2" : undefined}>
-                    <Link href={a.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
+                    <Link prefetch={false} href={a.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
                       <span className="font-serif [font-variation-settings:'opsz'_36] text-[1.3rem] font-semibold">{a.titulo}</span>
                       <span className="mt-1 text-sm leading-snug text-[var(--suave)]">{a.texto}</span>
                     </Link>

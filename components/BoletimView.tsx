@@ -52,7 +52,7 @@ function criarComponentes(mapa: Mapa): Components {
   return {
     a: ({ href, className, children }) =>
       href?.startsWith("/")
-        ? <Link href={href} className={className}>{children}</Link>
+        ? <Link prefetch={false} href={href} className={className}>{children}</Link>
         : <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>,
     strong: ({ node, children }) => {
       const k = chave(textoHast(node));
@@ -206,11 +206,11 @@ export default async function BoletimView({ boletim, atual = false }: { boletim:
       <Explorar usados={[...usados.values()]} md={boletim.conteudo_md} />
 
       <footer className="mt-12 grid grid-cols-2 gap-3 text-[0.95rem]">
-        <Link href="/arquivo" className="rounded-xl border border-[var(--fio)] px-4 py-3.5 hover:bg-[var(--superficie)] transition-colors">
+        <Link prefetch={false} href="/arquivo" className="rounded-xl border border-[var(--fio)] px-4 py-3.5 hover:bg-[var(--superficie)] transition-colors">
           <span className="block text-xs text-[var(--suave)]">Edições anteriores</span>
           Arquivo
         </Link>
-        <Link href="/glossario" className="rounded-xl border border-[var(--fio)] px-4 py-3.5 text-right hover:bg-[var(--superficie)] transition-colors">
+        <Link prefetch={false} href="/glossario" className="rounded-xl border border-[var(--fio)] px-4 py-3.5 text-right hover:bg-[var(--superficie)] transition-colors">
           <span className="block text-xs text-[var(--suave)]">Termos explicados</span>
           Glossário
         </Link>
@@ -234,20 +234,20 @@ function Explorar({ usados, md }: { usados: Alvo[]; md: string }) {
       {pessoas.length > 0 && (
         <div className="mt-5"><h3 className="text-sm font-semibold">Políticos citados</h3>
           <ul className="mt-2 flex flex-wrap gap-2">{pessoas.map((a) => (
-            <li key={a.href}><Link href={a.href} className={`${chip} pl-1.5`}><FotoPolitico src={a.foto ?? null} nome={a.texto} tamanho={26} />{a.texto}</Link></li>
+            <li key={a.href}><Link prefetch={false} href={a.href} className={`${chip} pl-1.5`}><FotoPolitico src={a.foto ?? null} nome={a.texto} tamanho={26} />{a.texto}</Link></li>
           ))}</ul></div>
       )}
       {partidos.length > 0 && (
         <div className="mt-5"><h3 className="text-sm font-semibold">Partidos citados</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">{partidos.map((a) => <li key={a.href}><Link href={a.href} className={chip} title={a.rotulo}>{a.texto}</Link></li>)}</ul></div>
+          <ul className="mt-2 flex flex-wrap gap-2">{partidos.map((a) => <li key={a.href}><Link prefetch={false} href={a.href} className={chip} title={a.rotulo}>{a.texto}</Link></li>)}</ul></div>
       )}
       {termos.length > 0 && (
         <div className="mt-5"><h3 className="text-sm font-semibold">Termos do dia</h3>
-          <ul className="mt-2 flex flex-wrap gap-2">{termos.map((a) => <li key={a.href}><Link href={a.href} className={chip}>{a.texto}</Link></li>)}</ul></div>
+          <ul className="mt-2 flex flex-wrap gap-2">{termos.map((a) => <li key={a.href}><Link prefetch={false} href={a.href} className={chip}>{a.texto}</Link></li>)}</ul></div>
       )}
       <ul className="mt-6 grid grid-cols-1 min-[440px]:grid-cols-2 gap-2.5">
         {paginas.map((p) => (
-          <li key={p.href}><Link href={p.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-3.5 hover:bg-[var(--acento-fundo)] transition-colors">
+          <li key={p.href}><Link prefetch={false} href={p.href} className="flex h-full flex-col rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-3.5 hover:bg-[var(--acento-fundo)] transition-colors">
             <span className="font-medium">{p.titulo}</span><span className="text-sm text-[var(--suave)] leading-snug">{p.texto}</span>
           </Link></li>
         ))}

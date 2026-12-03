@@ -9,7 +9,8 @@ import { formatarData } from "@/lib/supabase";
 import type { TipoNoticia } from "@/lib/partidos";
 import { candidaturasDoPolitico, cargoBonito, situacaoBonita } from "@/lib/candidaturas";
 
-export const dynamic = "force-dynamic";
+// Página em cache (ISR): regerada no máximo a cada 21600 s, em vez de a cada visita.
+export const revalidate = 21600;
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -39,7 +40,7 @@ export default async function PaginaPolitico({ params }: Props) {
 
   return (
     <div className="pt-4">
-      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link href="/politicos" className="hover:text-[var(--tinta)]">Políticos</Link></nav>
+      <nav aria-label="Caminho" className="text-sm text-[var(--suave)]"><Link prefetch={false} href="/politica" className="hover:text-[var(--tinta)]">Explorar</Link> <span aria-hidden>›</span> <Link prefetch={false} href="/politicos" className="hover:text-[var(--tinta)]">Políticos</Link></nav>
 
       <header className="mt-4 flex items-center gap-4">
         <FotoPolitico src={p.foto_url} nome={p.nome} tamanho={96} />
@@ -51,7 +52,7 @@ export default async function PaginaPolitico({ params }: Props) {
           </p>
           {p.partido_sigla && (
             p.partido_slug
-              ? <Link href={`/partidos/${p.partido_slug}`} title={p.em_exercicio ? undefined : "Partido no último mandato"} className="mt-2 inline-flex rounded-full border border-[var(--fio)] px-3 py-1 text-sm hover:bg-[var(--acento-fundo)]">{p.partido_sigla}</Link>
+              ? <Link prefetch={false} href={`/partidos/${p.partido_slug}`} title={p.em_exercicio ? undefined : "Partido no último mandato"} className="mt-2 inline-flex rounded-full border border-[var(--fio)] px-3 py-1 text-sm hover:bg-[var(--acento-fundo)]">{p.partido_sigla}</Link>
               : <span className="mt-2 inline-flex rounded-full border border-[var(--fio)] px-3 py-1 text-sm">{p.partido_sigla}</span>
           )}
         </div>
@@ -134,8 +135,8 @@ export default async function PaginaPolitico({ params }: Props) {
                 {n.noticias.tipo === "investigacao" && <p className="mt-1.5 text-sm font-medium">Investigação ou acusação não é condenação.</p>}
                 <div className="mt-3 flex flex-col gap-1 text-sm">
                   {n.noticias.origem === "boletim"
-                    ? <Link href={`/boletim/${n.noticias.data}`} className="font-medium underline underline-offset-4">Ler no boletim</Link>
-                    : <Link href="/retrospectiva" className="font-medium underline underline-offset-4">Ver na retrospectiva</Link>}
+                    ? <Link prefetch={false} href={`/boletim/${n.noticias.data}`} className="font-medium underline underline-offset-4">Ler no boletim</Link>
+                    : <Link prefetch={false} href="/retrospectiva" className="font-medium underline underline-offset-4">Ver na retrospectiva</Link>}
                   {n.noticias.fontes.slice(0, 2).map((f, i) => (
                     <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-start gap-1.5 text-[var(--suave)] hover:text-[var(--tinta)]">
                       <IconeExterno className="mt-[3px] shrink-0" /><span className="underline underline-offset-2 decoration-[var(--fio)]">{f.titulo}</span>

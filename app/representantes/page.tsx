@@ -10,7 +10,6 @@ import { municipioBonito, perfilDaFoto, type Candidatura } from "@/lib/candidatu
 import type { Politico } from "@/lib/politicos";
 
 export const metadata: Metadata = { title: "Meus representantes", description: "Quem representa você, do vereador ao presidente." };
-export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ uf?: string; municipio?: string }> };
 type Pessoa = { nome: string; sub: string; foto: string | null; href?: string | null };
@@ -28,7 +27,7 @@ function Grupo({ titulo, nota, pessoas, recolher = false }: { titulo: string; no
           <span className="min-w-0"><span className="block font-medium leading-snug">{p.nome}</span>{p.sub && <span className="block text-sm text-[var(--suave)]">{p.sub}</span>}</span>
         </>);
         const cls = "flex items-center gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-3 py-3 h-full";
-        return <li key={i}>{p.href ? <Link href={p.href} className={`${cls} hover:bg-[var(--acento-fundo)]`}>{dentro}</Link> : <div className={cls}>{dentro}</div>}</li>;
+        return <li key={i}>{p.href ? <Link prefetch={false} href={p.href} className={`${cls} hover:bg-[var(--acento-fundo)]`}>{dentro}</Link> : <div className={cls}>{dentro}</div>}</li>;
       })}
     </ul>
   );
@@ -80,7 +79,7 @@ export default async function Representantes({ searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
+      <Link prefetch={false} href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Meus representantes</h1>
       <p className="mt-3 text-[var(--suave)] max-w-[46ch]">Escolha seu estado e sua cidade para ver quem representa você hoje, do vereador ao presidente. A escolha fica guardada só neste aparelho.</p>
       <EscolherLocal uf={uf} municipio={municipio} municipios={municipios.map((m) => [m, municipioBonito(m)] as [string, string])} />

@@ -23,7 +23,9 @@ export async function GET(req: Request) {
   const autorizado = !!process.env.CRON_SECRET && req.headers.get("authorization") === `Bearer ${process.env.CRON_SECRET}`;
   if (!simular && !autorizado) return NextResponse.json({ erro: "não autorizado" }, { status: 401 });
 
-  const pTse = tentar(buscarRegistroTSE);
+  // Itens pesados (arquivo grande do TSE e importação de ex-deputados) só às segundas, para poupar a Vercel.
+  const semanal = new Date().getUTCDay() === 1 || url.searchParams.has("completo") || simular;
+  const pTse = semanal ? tentar(buscarRegistroTSE) : Promise.resolve({ ok: false as const, erro: "pulado (roda às segundas)" });
   const [camara, senado] = await Promise.all([tentar(buscarBancadaCamara), tentar(buscarBancadaSenado)]);
 
   // Parlamentares em exercício (com foto oficial): gravados já, sem esperar o arquivo do TSE (lento).
@@ -77,7 +79,7 @@ export async function GET(req: Request) {
   // Importação gradual de ex-deputados (da legislatura mais recente para a mais antiga), dentro do tempo restante.
   const importacao: string[] = [];
   const inicio = Date.now();
-  while (Date.now() - inicio < 120_000) {
+  while (semanal && Date.now() - inicio < 90_000) {
     const { data: prox } = await supabase.rpc("progresso_importacao", { p_segredo: process.env.CRON_SECRET });
     const n = Number(prox);
     if (!n || n < 1) break;

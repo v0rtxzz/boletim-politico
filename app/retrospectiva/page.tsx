@@ -6,7 +6,8 @@ import { supabase, formatarData } from "@/lib/supabase";
 import { TEMAS, type Tema, type TipoNoticia } from "@/lib/partidos";
 
 export const metadata: Metadata = { title: "Retrospectiva" };
-export const dynamic = "force-dynamic";
+// Página em cache (ISR): regerada no máximo a cada 3600 s, em vez de a cada visita.
+export const revalidate = 3600;
 
 type N = { id: number; data: string; titulo: string; resumo: string; tipo: TipoNoticia; temas: Tema[]; fontes: { titulo: string; url: string }[];
   noticias_partidos: { partido_slug: string; politico: string | null; papel: string }[] };

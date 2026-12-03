@@ -2,7 +2,8 @@ import Link from "next/link";
 import BoletimView from "@/components/BoletimView";
 import { getUltimoBoletim } from "@/lib/supabase";
 
-export const dynamic = "force-dynamic";
+// Página em cache (ISR): regerada no máximo a cada 600 s, em vez de a cada visita.
+export const revalidate = 600;
 
 export default async function Home() {
   const boletim = await getUltimoBoletim();

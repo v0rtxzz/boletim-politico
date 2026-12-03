@@ -61,7 +61,7 @@ export default function BuscaPoliticos({ politicos, partidos, ocultarPartido = f
         <ul className="mt-3 grid grid-cols-1 min-[440px]:grid-cols-2 gap-2.5">
           {filtrados.map((p) => (
             <li key={p.id}>
-              <Link href={`/politicos/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-3 py-3 hover:bg-[var(--acento-fundo)] transition-colors">
+              <Link prefetch={false} href={`/politicos/${p.id}`} className="flex items-center gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-3 py-3 hover:bg-[var(--acento-fundo)] transition-colors">
                 <FotoPolitico src={p.foto_url} nome={p.nome} tamanho={52} />
                 <span className="min-w-0">
                   <span className="block font-medium leading-snug truncate">{p.nome}</span>

@@ -4,7 +4,8 @@ import BuscaPoliticos from "@/components/BuscaPoliticos";
 import { listarPoliticos } from "@/lib/politicos";
 
 export const metadata: Metadata = { title: "Políticos" };
-export const dynamic = "force-dynamic";
+// Página em cache (ISR): regerada no máximo a cada 3600 s, em vez de a cada visita.
+export const revalidate = 3600;
 
 const dataHora = (ts: string) =>
   new Date(ts).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });

@@ -6,7 +6,6 @@ import ContinuarLendo from "@/components/ContinuarLendo";
 import SeloLeitura from "@/components/SeloLeitura";
 
 export const metadata: Metadata = { title: "Arquivo" };
-export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ q?: string }> };
 
@@ -44,7 +43,7 @@ export default async function Arquivo({ searchParams }: Props) {
       </form>
 
       {!q && (
-        <Link href="/retrospectiva" className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
+        <Link prefetch={false} href="/retrospectiva" className="mt-6 flex items-center justify-between gap-3 rounded-2xl bg-[var(--superficie)] shadow-[var(--sombra)] px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
           <span>
             <span className="block font-semibold">Retrospectiva: 12 meses</span>
             <span className="block text-sm text-[var(--suave)]">Os principais acontecimentos do último ano, com fonte.</span>
@@ -57,7 +56,7 @@ export default async function Arquivo({ searchParams }: Props) {
       {q && (
         <p className="mt-4 text-sm text-[var(--suave)]">
           <span className="num">{boletins.length}</span> {boletins.length === 1 ? "edição menciona" : "edições mencionam"} “{q}”.{" "}
-          <Link href="/arquivo" className="underline underline-offset-4 text-[var(--tinta)]">Limpar busca</Link>
+          <Link prefetch={false} href="/arquivo" className="underline underline-offset-4 text-[var(--tinta)]">Limpar busca</Link>
         </p>
       )}
 
@@ -75,7 +74,7 @@ export default async function Arquivo({ searchParams }: Props) {
                 const p = partes(b.data);
                 return (
                   <li key={b.id} className="border-t border-[var(--fio)] first:border-t-0">
-                    <Link href={`/boletim/${b.data}`} className="flex gap-4 px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
+                    <Link prefetch={false} href={`/boletim/${b.data}`} className="flex gap-4 px-4 py-4 hover:bg-[var(--acento-fundo)] transition-colors">
                       <span className="num font-serif [font-variation-settings:'opsz'_72] text-[2.3rem] leading-[0.9] font-light w-12 shrink-0">{p.dia}</span>
                       <span className="min-w-0">
                         <span className="flex items-center justify-between gap-3 text-sm text-[var(--suave)]">

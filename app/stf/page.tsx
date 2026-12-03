@@ -7,7 +7,8 @@ import { supabase, formatarData } from "@/lib/supabase";
 import type { TipoNoticia } from "@/lib/partidos";
 
 export const metadata: Metadata = { title: "STF" };
-export const dynamic = "force-dynamic";
+// Página em cache (ISR): regerada no máximo a cada 3600 s, em vez de a cada visita.
+export const revalidate = 3600;
 
 async function noticiasJustica() {
   const { data } = await supabase.from("noticias").select("id, data, titulo, resumo, tipo, origem").contains("temas", ["justica"]).order("data", { ascending: false }).limit(6);

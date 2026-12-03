@@ -3,7 +3,6 @@ import GlossarioLista from "@/components/GlossarioLista";
 import { formatarData, listarGlossario } from "@/lib/supabase";
 
 export const metadata: Metadata = { title: "Glossário" };
-export const dynamic = "force-dynamic";
 
 export default async function Glossario({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;

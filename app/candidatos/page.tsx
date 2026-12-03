@@ -6,7 +6,6 @@ import { supabase } from "@/lib/supabase";
 import { fotoWiki } from "@/lib/wiki";
 
 export const metadata: Metadata = { title: "Candidatos" };
-export const dynamic = "force-dynamic";
 
 type Props = { searchParams: Promise<{ ano?: string; cargo?: string; uf?: string; partido?: string; q?: string; p?: string }> };
 const UFS = ["BR","AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
@@ -32,7 +31,7 @@ export default async function Candidatos({ searchParams }: Props) {
 
   return (
     <div className="pt-4">
-      <Link href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
+      <Link prefetch={false} href="/politica" className="text-sm text-[var(--suave)] hover:text-[var(--tinta)]">Explorar</Link>
       <h1 className="mt-3 font-serif [font-variation-settings:'opsz'_60] text-[2.2rem] leading-none font-medium tracking-[-0.02em]">Candidatos</h1>
       <p className="mt-2 text-[var(--suave)] max-w-[46ch]">Candidaturas das eleições gerais de 1994 a 2026 (presidente, governador, senador e deputados) e os prefeitos e vereadores eleitos em 2024, segundo o TSE.</p>
 
@@ -57,7 +56,7 @@ export default async function Candidatos({ searchParams }: Props) {
             {(partidos ?? []).map((p) => <option key={p.slug} value={p.slug}>{p.sigla}</option>)}
           </select>
           <button className="rounded-full bg-[var(--tinta)] text-[var(--papel)] px-5 py-2 text-sm font-medium cursor-pointer">Filtrar</button>
-          {filtrando && <Link href="/candidatos" className="rounded-full border border-[var(--fio)] px-4 py-2 text-sm font-medium hover:bg-[var(--acento-fundo)]">Limpar filtros</Link>}
+          {filtrando && <Link prefetch={false} href="/candidatos" className="rounded-full border border-[var(--fio)] px-4 py-2 text-sm font-medium hover:bg-[var(--acento-fundo)]">Limpar filtros</Link>}
         </div>
       </form>
 
@@ -73,7 +72,7 @@ export default async function Candidatos({ searchParams }: Props) {
                 <FotoPolitico src={c.foto_url} nome={c.nome_urna || c.nome} tamanho={48} />
                 <span className="min-w-0">
                   {perfilDaFoto(c.foto_url)
-                    ? <Link href={perfilDaFoto(c.foto_url)!} className="block font-medium leading-snug underline underline-offset-4 decoration-[var(--fio)]">{c.nome_urna || c.nome}</Link>
+                    ? <Link prefetch={false} href={perfilDaFoto(c.foto_url)!} className="block font-medium leading-snug underline underline-offset-4 decoration-[var(--fio)]">{c.nome_urna || c.nome}</Link>
                     : <span className="block font-medium leading-snug">{c.nome_urna || c.nome}</span>}
                   <span className="block text-sm text-[var(--suave)]">
                     {cargoBonito(c.cargo)}{c.municipio ? ` de ${municipioBonito(c.municipio)}` : ""}{c.uf && c.uf !== "BR" ? `-${c.uf}` : ""}{c.partido_sigla ? `, ${c.partido_sigla}` : ""}{c.numero ? ` (${c.numero})` : ""}
@@ -88,9 +87,9 @@ export default async function Candidatos({ searchParams }: Props) {
 
       {r.total > r.porPagina && (
         <nav aria-label="Páginas" className="mt-8 flex items-center justify-between text-sm">
-          {r.pagina > 1 ? <Link href={url(r.pagina - 1)} className="rounded-full border border-[var(--fio)] px-4 py-2">Anteriores</Link> : <span />}
+          {r.pagina > 1 ? <Link prefetch={false} href={url(r.pagina - 1)} className="rounded-full border border-[var(--fio)] px-4 py-2">Anteriores</Link> : <span />}
           <span className="text-[var(--suave)]">Página {r.pagina} de {Math.ceil(r.total / r.porPagina)}</span>
-          {r.pagina * r.porPagina < r.total ? <Link href={url(r.pagina + 1)} className="rounded-full border border-[var(--fio)] px-4 py-2">Próximas</Link> : <span />}
+          {r.pagina * r.porPagina < r.total ? <Link prefetch={false} href={url(r.pagina + 1)} className="rounded-full border border-[var(--fio)] px-4 py-2">Próximas</Link> : <span />}
         </nav>
       )}
 
