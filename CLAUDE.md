@@ -11,7 +11,7 @@ Next.js 16 (App Router, Turbopack) + React 19 + Tailwind 4 + TS, na Vercel (depl
 
 ## Onde está cada coisa
 - Boletim: `components/BoletimView.tsx` (markdown → seções; `data-bloco` p/ leitura em voz), `lib/blocos.ts`, `lib/ligacoes.ts` (liga nomes/partidos/termos no texto + "Saiba mais").
-- Voz: `components/LeitorVoz.tsx` (Web Speech + voz neural OpenAI se `OPENAI_API_KEY`), `lib/audio.ts`, cron `/api/cron/audio`.
+- Voz: `components/LeitorVoz.tsx` (MP3 gerado no servidor; Web Speech só de reserva), `lib/audio.ts` (OpenAI se `OPENAI_API_KEY`, senão voz grátis Piper em `lib/voz-livre.ts`), cron `/api/cron/audio` 06:10 BRT.
 - Push/PWA: `components/Notificacoes.tsx`, `lib/push.ts`, `public/sw.js` (troque a versão do cache ao mudar o SW).
 - Tour/convite de instalação: `components/BoasVindas.tsx` (eventos `abrir-tour`, `abrir-notificacoes`).
 - Áreas (menu "Explorar" = `/politica`): partidos, políticos, candidatos, representantes, stf, retrospectiva, glossario, `/politica/{constituicao,conceitos,historia}`, `/sobre`. Busca unificada: `lib/busca.ts`.
