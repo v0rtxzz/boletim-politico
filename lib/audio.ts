@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { head, put } from "@vercel/blob";
-import * as lame from "@breezystack/lamejs";
 import type { Trecho } from "./blocos";
+import { ID_VOZ_LIVRE, TAXA_LIVRE, sintetizarLivre } from "./voz-livre";
 
 /**
  * Áudio neural do boletim: cada trecho é sintetizado separadamente (OpenAI TTS, PCM 24 kHz),
@@ -15,21 +15,27 @@ const INSTRUCOES =
   "Fale em português do Brasil, com sotaque brasileiro neutro. Tom de apresentador de rádio jornalístico: " +
   "calmo, claro, sério e imparcial, com ritmo natural e entonação fluida. Leia siglas de forma natural. " +
   "Não dramatize nem opine.";
-const TAXA = 24000;
-// O pacote expõe o codificador de formas diferentes conforme o empacotador (ESM, CJS ou global).
+const TAXA_OPENAI = 24000;
+/** Com chave da OpenAI usa a voz dela; sem chave, a voz gratuita (Piper) gerada no servidor. */
+const usaOpenAI = () => Boolean(process.env.OPENAI_API_KEY);
+const idVoz = () => (usaOpenAI() ? `${MODELO}/${VOZ}` : ID_VOZ_LIVRE);
 type Codificador = { encodeBuffer(b: Int16Array): Int8Array | Uint8Array; flush(): Int8Array | Uint8Array };
-const Mp3Encoder: new (canais: number, taxa: number, kbps: number) => Codificador =
-  (lame as unknown as { Mp3Encoder?: never }).Mp3Encoder ??
-  (lame as unknown as { default?: { Mp3Encoder: never } }).default?.Mp3Encoder ??
-  (globalThis as unknown as { lamejs: { Mp3Encoder: never } }).lamejs?.Mp3Encoder;
+type CtorMp3 = new (canais: number, taxa: number, kbps: number) => Codificador;
+/** Carrega o codificador MP3 pela versão ESM do pacote (a versão CommonJS não exporta nada). */
+async function codificadorMp3(): Promise<CtorMp3> {
+  const m = (await import("@breezystack/lamejs")) as unknown as { Mp3Encoder?: CtorMp3; default?: { Mp3Encoder: CtorMp3 } };
+  const C = m.Mp3Encoder ?? m.default?.Mp3Encoder;
+  if (!C) throw new Error("codificador MP3 indisponível");
+  return C;
+}
 const VERSAO = 1;
 
 export type Manifesto = { url: string; offsets: number[]; duracao: number; voz: string; criado: string };
 
-export const ttsConfigurado = () => Boolean(process.env.OPENAI_API_KEY && process.env.BLOB_READ_WRITE_TOKEN);
+export const ttsConfigurado = () => Boolean(process.env.BLOB_READ_WRITE_TOKEN);
 
 export function chaveAudio(data: string, trechos: Trecho[]) {
-  const h = createHash("sha256").update(JSON.stringify({ VERSAO, MODELO, VOZ, t: trechos.map((t) => t.texto) })).digest("hex").slice(0, 16);
+  const h = createHash("sha256").update(JSON.stringify({ VERSAO, voz: idVoz(), t: trechos.map((t) => t.texto) })).digest("hex").slice(0, 16);
   return `audio/${data}/${h}`;
 }
 
@@ -96,7 +102,7 @@ async function emParalelo<T, R>(itens: T[], limite: number, fn: (x: T, i: number
 }
 
 /** Junta os trechos com pausas, codifica em MP3 e devolve o início (s) de cada trecho. */
-export function montarAudio(trechos: Pick<Trecho, "pausaAntes">[], pcms: Int16Array[]) {
+export async function montarAudio(trechos: Pick<Trecho, "pausaAntes">[], pcms: Int16Array[], TAXA = TAXA_OPENAI) {
   const offsets: number[] = [];
   const pedacos: Int16Array[] = [];
   let amostras = 0;
@@ -111,6 +117,7 @@ export function montarAudio(trechos: Pick<Trecho, "pausaAntes">[], pcms: Int16Ar
   pedacos.push(new Int16Array(TAXA)); // 1 s de silêncio no fim
   amostras += TAXA;
 
+  const Mp3Encoder = await codificadorMp3();
   const enc = new Mp3Encoder(1, TAXA, 64);
   const saida: Uint8Array[] = [];
   const BLOCO = 1152 * 20;
@@ -131,16 +138,18 @@ export async function gerarAudio(data: string, trechos: Trecho[]): Promise<Manif
   const existente = await obterManifesto(data, trechos);
   if (existente) return existente;
 
-  const pcms = await emParalelo(trechos, 6, (t) => sintetizar(t.texto));
+  const pcms = usaOpenAI()
+    ? await emParalelo(trechos, 6, (t) => sintetizar(t.texto))
+    : await emParalelo(trechos, 1, (t) => sintetizarLivre(t.texto));
 
-  const { mp3, offsets, duracao } = montarAudio(trechos, pcms);
+  const { mp3, offsets, duracao } = await montarAudio(trechos, pcms, usaOpenAI() ? TAXA_OPENAI : TAXA_LIVRE);
 
   const base = chaveAudio(data, trechos);
   const arquivo = await put(`${base}.mp3`, mp3, {
     access: "public", contentType: "audio/mpeg", addRandomSuffix: false, allowOverwrite: true,
     cacheControlMaxAge: 60 * 60 * 24 * 365,
   });
-  const manifesto: Manifesto = { url: arquivo.url, offsets, duracao, voz: `${MODELO}/${VOZ}`, criado: new Date().toISOString() };
+  const manifesto: Manifesto = { url: arquivo.url, offsets, duracao, voz: idVoz(), criado: new Date().toISOString() };
   await put(`${base}.json`, JSON.stringify(manifesto), {
     access: "public", contentType: "application/json", addRandomSuffix: false, allowOverwrite: true, cacheControlMaxAge: 60,
   });
