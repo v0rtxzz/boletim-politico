@@ -3,7 +3,7 @@
 // - arquivos estáticos: cache primeiro (têm nome único por versão);
 // - pré-download do boletim do dia, arquivo e glossário quando o app abre;
 // - notificações push.
-const CACHE = "boletim-v5";
+const CACHE = "boletim-v6";
 const ESPERA_REDE_MS = 4000;
 
 self.addEventListener("install", () => self.skipWaiting());

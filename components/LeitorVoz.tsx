@@ -97,6 +97,10 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
   const [tempo, setTempo] = useState(0);
   const [semSom, setSemSom] = useState(false);
   const [retomar, setRetomar] = useState<number | null>(null); // trecho onde a escuta parou
+  // Player nativo do aparelho: aparece se o toque não conseguir iniciar o som (alguns apps instalados no iPhone).
+  const [nativo, setNativo] = useState(false);
+  const [elAudio, setElAudio] = useState<HTMLAudioElement | null>(null);
+  const vigia = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const audio = useRef<HTMLAudioElement | null>(null);
   const idxRef = useRef(0);
@@ -125,11 +129,15 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
     fetch(`/api/audio/${data}`).then((r) => r.json()).then((j) => {
       if (!vivo) return;
       if (j.status === "pronto") { setManifesto(j); setStatus("pronto"); }
-      else setStatus(j.status === "gerar" ? "gerar" : "indisponivel");
-    }).catch(() => vivo && setStatus("indisponivel"));
-    const a = new Audio();
+      else setStatus(j.status === "indisponivel" ? "indisponivel" : "gerar");
+    }).catch(() => vivo && setStatus("gerar")); // falha de rede: tenta de novo ao tocar
+    const a = document.createElement("audio");
     a.preload = "none";
+    a.setAttribute("playsinline", "");
+    a.style.display = "none";
+    document.body.appendChild(a);
     audio.current = a;
+    setElAudio(a);
     silencioUrl.current = silencio();
     let carregar: (() => void) | null = null;
     if ("speechSynthesis" in window) {
@@ -139,7 +147,8 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
     }
     return () => {
       vivo = false;
-      a.pause(); a.removeAttribute("src");
+      a.pause(); a.removeAttribute("src"); a.remove();
+      if (vigia.current) clearTimeout(vigia.current);
       geracao.current++;
       if ("speechSynthesis" in window) {
         window.speechSynthesis.cancel();
@@ -168,7 +177,7 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
 
   // ---------- Modo neural (arquivo de áudio) ----------
   useEffect(() => {
-    const a = audio.current;
+    const a = elAudio;
     if (!a || !manifesto) return;
     const { offsets } = manifesto;
     const onTime = () => {
@@ -179,7 +188,7 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
       while (lo < hi) { const m = (lo + hi + 1) >> 1; if (offsets[m] <= t) lo = m; else hi = m - 1; }
       marcar(lo);
     };
-    const onPlay = () => { if (!a.src.startsWith("blob:")) setTocando(true); };
+    const onPlay = () => { if (!a.src.startsWith("blob:")) { setTocando(true); setAviso(""); } };
     const onPause = () => setTocando(false);
     const onEnded = () => {
       if (a.src.startsWith("blob:")) return;
@@ -196,10 +205,14 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
       a.removeEventListener("timeupdate", onTime); a.removeEventListener("play", onPlay);
       a.removeEventListener("pause", onPause); a.removeEventListener("ended", onEnded);
     };
-  }, [manifesto, marcar, data]);
+  }, [manifesto, marcar, data, elAudio]);
 
   const tocarNeural = useCallback((m: Manifesto, i?: number) => {
     const a = audio.current!;
+    try {
+      const nav = navigator as Navigator & { audioSession?: { type: string } };
+      if (nav.audioSession) nav.audioSession.type = "playback";
+    } catch {}
     if (a.src !== m.url) { a.src = m.url; a.preload = "auto"; }
     a.playbackRate = velRef.current;
     if (i !== undefined) {
@@ -207,7 +220,12 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
       if (a.readyState >= 1) ir(); else a.addEventListener("loadedmetadata", ir, { once: true });
       marcar(i);
     }
-    a.play().catch((e) => setAviso(`Não consegui tocar o áudio (${e?.name ?? "erro"}). Toque em reproduzir de novo.`));
+    const mostrarNativo = () => { setNativo(true); setAviso("Toque no ▶ do player abaixo para ouvir."); };
+    a.play().catch(mostrarNativo);
+    // Se em alguns segundos o som não começou, oferece o player do próprio aparelho.
+    if (vigia.current) clearTimeout(vigia.current);
+    vigia.current = setTimeout(mostrarNativo, 8000);
+    a.addEventListener("playing", () => { if (vigia.current) clearTimeout(vigia.current); }, { once: true });
     if ("mediaSession" in navigator) {
       const [y, mo, d] = data.split("-");
       navigator.mediaSession.metadata = new MediaMetadata({ title: `Boletim de ${d}/${mo}/${y}`, artist: "Boletim Político Diário", artwork: [{ src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" }] });
@@ -276,7 +294,7 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
     setAberto(true);
     setAviso("");
     if (status === "pronto" && manifesto) { setModo("neural"); tocarNeural(manifesto, idxRef.current); return; }
-    if (status !== "gerar") { usarAparelho(); return; }
+    if (status === "indisponivel") { usarAparelho(); return; }
     // Destrava o áudio dentro do toque; o arquivo chega depois.
     const a = audio.current!;
     a.src = silencioUrl.current;
@@ -325,6 +343,7 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
   }, [trechos, total, irPara]);
 
   const fechar = () => {
+    if (vigia.current) clearTimeout(vigia.current);
     soltarAudioIOS();
     audio.current?.pause();
     pararAparelho();
@@ -403,6 +422,15 @@ export default function LeitorVoz({ data, trechos }: { data: string; trechos: T[
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {aviso && <p role="alert" className="text-xs font-medium mb-0.5">{aviso}</p>}
+          {nativo && manifesto && (
+            <audio controls playsInline preload="auto" src={manifesto.url} className="w-full my-1.5"
+              ref={(el) => {
+                if (!el || el === audio.current) return;
+                const anterior = audio.current;
+                if (anterior) { el.currentTime = anterior.currentTime || (manifesto.offsets[idxRef.current] ?? 0); el.playbackRate = velRef.current; anterior.pause(); }
+                audio.current = el; setElAudio(el);
+              }} />
+          )}
           {semSom && ehIOS() && instalado() && (
             <a href={typeof window !== "undefined" ? window.location.href : "/"} target="_blank" rel="noopener"
               className="mb-1 inline-flex rounded-lg bg-[var(--tinta)] text-[var(--papel)] px-3 py-1.5 text-xs font-semibold">Abrir no Safari</a>
